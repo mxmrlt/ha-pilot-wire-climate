@@ -7,7 +7,7 @@ import voluptuous as vol
 from homeassistant.components.climate import ClimateEntityFeature
 from homeassistant.config_entries import SOURCE_USER
 from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
-from homeassistant.helpers.event import async_call_later
+from homeassistant.helpers.event import async_call_later, async_track_state_change_event
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import async_fire_time_changed_exact
 
@@ -171,3 +171,63 @@ async def test_debounce_reads_live_selector(hass):
         expire(dt_util.utcnow())
         assert hass.states.get(CLIMATE).attributes["temperature"] == 16
         await hass.async_block_till_done()
+
+
+async def test_gauge_restores_target_after_service_returns(hass):
+    """Send one real state to the frontend after rapid optimistic edits."""
+    hass.states.async_set(SELECT, "eco", {"options": SIX_ORDERS})
+    commands = await setup_climate(hass, eco_temp=17)
+    original = hass.states.get(CLIMATE)
+    events = []
+    unsubscribe = async_track_state_change_event(hass, [CLIMATE], events.append)
+    try:
+        for value in (14, 13.5):
+            await call(hass, "set_temperature", temperature=value)
+        await hass.async_block_till_done()
+        assert not events
+
+        async_fire_time_changed_exact(hass, dt_util.utcnow() + timedelta(seconds=1))
+        await hass.async_block_till_done()
+        assert len(events) == 1
+        restored = events[0].data["new_state"]
+        assert restored.state == original.state
+        assert restored.attributes == original.attributes
+        assert restored.attributes["temperature"] == 17
+        assert restored.attributes["preset_mode"] == "eco"
+
+        # A selector attribute update with no climate change stays deduplicated.
+        hass.states.async_set(SELECT, "eco", {"options": SIX_ORDERS, "extra": 1})
+        await hass.async_block_till_done()
+        assert len(events) == 1
+        assert not commands
+    finally:
+        unsubscribe()
+
+
+async def test_gauge_and_selector_timers_are_independent(hass):
+    hass.states.async_set(SELECT, "eco", {"options": SIX_ORDERS})
+    commands = await setup_climate(hass, eco_temp=17, comfort_temp=20, state_debounce=0.5)
+    hass.states.async_set(SELECT, "comfort", {"options": SIX_ORDERS})
+    await hass.async_block_till_done()
+    await call(hass, "set_temperature", temperature=13.5)
+    async_fire_time_changed_exact(hass, dt_util.utcnow() + timedelta(seconds=0.35))
+    await hass.async_block_till_done()
+    assert hass.states.get(CLIMATE).attributes["temperature"] == 17
+    async_fire_time_changed_exact(hass, dt_util.utcnow() + timedelta(seconds=1))
+    await hass.async_block_till_done()
+    assert hass.states.get(CLIMATE).attributes["temperature"] == 20
+    assert not commands
+
+
+async def test_gauge_timer_cancelled_on_unload(hass):
+    hass.states.async_set(SELECT, "eco", {"options": SIX_ORDERS})
+    entry = helper_entry(hass, SELECT, eco_temp=17)
+    await setup(hass, entry)
+    entity_id = climate_entry(hass, entry).entity_id
+    with patch(TIMER) as schedule:
+        await hass.services.async_call(
+            "climate", "set_temperature",
+            {"entity_id": entity_id, "temperature": 13.5}, blocking=True,
+        )
+        assert await hass.config_entries.async_unload(entry.entry_id)
+        schedule.return_value.assert_called_once_with()

@@ -53,6 +53,8 @@ from .const import (CONF_ADDITIONAL_MODES,
 
 _LOGGER = logging.getLogger(__name__)
 
+_GAUGE_RESYNC_DELAY = 0.25  # seconds
+
 # Recent Home Assistant versions deprecate temperature_unit/current_temperature
 # (removed in 2027.11) in favor of native_temperature_unit/
 # native_current_temperature. Keep the legacy names for older versions.
@@ -211,6 +213,7 @@ class PilotWireClimate(ClimateEntity):
         self._default_preset = default_preset
         self._state_debounce = state_debounce
         self._cancel_timer: Callable[[], None] | None = None
+        self._cancel_gauge_timer: Callable[[], None] | None = None
         self._temperatures: dict[str, float] = {}
         if comfort_temp is not None:
             self._temperatures[PRESET_COMFORT] = comfort_temp
@@ -231,6 +234,7 @@ class PilotWireClimate(ClimateEntity):
         await super().async_added_to_hass()
 
         self.async_on_remove(self._cancel_mode_update)
+        self.async_on_remove(self._cancel_gauge_resync)
 
         # Add listener
         if self.temp_entity_id is not None:
@@ -351,8 +355,30 @@ class PilotWireClimate(ClimateEntity):
         }
 
     async def async_set_temperature(self, **kwargs) -> None:
-        """Restore the published preset's target after a gauge interaction."""
-        self.async_write_ha_state()
+        """Ignore the edit and resync once the frontend has completed its call."""
+        self._cancel_gauge_resync()
+        self._cancel_gauge_timer = async_call_later(
+            self.hass, _GAUGE_RESYNC_DELAY, self._async_resync_gauge
+        )
+
+    @callback
+    def _cancel_gauge_resync(self) -> None:
+        if self._cancel_gauge_timer is not None:
+            self._cancel_gauge_timer()
+            self._cancel_gauge_timer = None
+
+    @callback
+    def _async_resync_gauge(self, _now) -> None:
+        """Force one state_changed event even when the real target is unchanged."""
+        self._cancel_gauge_timer = None
+        if not self.available:
+            return
+        previous = self.force_update
+        self._attr_force_update = True
+        try:
+            self.async_write_ha_state()
+        finally:
+            self._attr_force_update = previous
 
     @property
     def hvac_action(self) -> HVACAction | None:
@@ -497,6 +523,7 @@ class PilotWireClimate(ClimateEntity):
         new_state = event.data["new_state"]
         self._cancel_mode_update()
         if new_state is None or new_state.state in (STATE_UNAVAILABLE, STATE_UNKNOWN):
+            self._cancel_gauge_resync()
             self._cur_mode = None
             self.async_write_ha_state()
         elif self._state_debounce:
