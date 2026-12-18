@@ -1,6 +1,7 @@
 """Preset translations for thermostats configured only through YAML."""
 
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.icon import async_get_icons
 from homeassistant.helpers.translation import async_get_translations
 from homeassistant.setup import async_setup_component
 
@@ -48,4 +49,18 @@ async def test_yaml_preset_translations_in_frontend_bundle(hass):
         "none": "Arrêt",
         "comfort_1": "Confort −1 °C",
         "comfort_2": "Confort −2 °C",
+    }
+
+
+async def test_preset_icons(hass):
+    """Expose pilot wire symbols for the climate preset picker."""
+    icons = await async_get_icons(hass, "entity", [DOMAIN])
+    attributes = icons[DOMAIN]["climate"]["pilot_wire"]["state_attributes"]
+    assert attributes["preset_mode"]["state"] == {
+        "comfort": "mdi:white-balance-sunny",
+        "comfort_1": "mdi:brightness-6",
+        "comfort_2": "mdi:weather-sunny",
+        "eco": "mdi:moon-waning-crescent",
+        "away": "mdi:snowflake",
+        "none": "mdi:power",
     }

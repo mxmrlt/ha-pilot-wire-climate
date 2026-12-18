@@ -5,8 +5,11 @@
         "state_attributes": {
           "preset_mode": {
             "state": {
-              "comfort_1": "mdi:numeric-1-circle",
-              "comfort_2": "mdi:numeric-2-circle",
+              "comfort": "mdi:white-balance-sunny",
+              "comfort_1": "mdi:brightness-6",
+              "comfort_2": "mdi:weather-sunny",
+              "eco": "mdi:moon-waning-crescent",
+              "away": "mdi:snowflake",
               "none": "mdi:power"
             }
           }
