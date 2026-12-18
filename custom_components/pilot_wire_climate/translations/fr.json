@@ -12,16 +12,22 @@
           "power": "Capteur de puissance",
           "additional_modes": "Modes supplémentaires",
           "power_threshold": "Seuil de puissance",
-          "default_preset": "Mode par défaut"
+          "default_preset": "Mode par défaut",
+          "comfort_temp": "Température Confort",
+          "eco_temp": "Température Éco",
+          "frost_temp": "Température Hors gel"
         },
         "data_description": {
           "presets": "Entité de sélection utilisée pour contrôler les modes.",
           "temperature": "Capteur de température reflétant la température actuelle.",
           "humidity": "Capteur d'humidité reflétant l'humidité actuelle.",
           "power": "Capteur de puissance utilisé pour surveiller l'activité du chauffage.",
-          "additional_modes": "Active les modes supplémentaires (Confort -1 °C et Confort -2 °C).",
+          "additional_modes": "Active les modes supplémentaires (Confort −1 °C et Confort −2 °C).",
           "power_threshold": "Seuil de puissance à partir duquel le radiateur est considéré en chauffe.",
-          "default_preset": "Mode par défaut à l'allumage"
+          "default_preset": "Mode par défaut à l'allumage",
+          "comfort_temp": "Consigne indicative, sans action sur le thermostat. Sert aussi au calcul des deux modes réduits.",
+          "eco_temp": "Consigne indicative, sans action sur le thermostat.",
+          "frost_temp": "Consigne indicative, sans action sur le thermostat."
         }
       }
     }
@@ -36,16 +42,22 @@
           "power": "Capteur de puissance",
           "additional_modes": "Modes supplémentaires",
           "power_threshold": "Seuil de puissance",
-          "default_preset": "Mode par défaut"
+          "default_preset": "Mode par défaut",
+          "comfort_temp": "Température Confort",
+          "eco_temp": "Température Éco",
+          "frost_temp": "Température Hors gel"
         },
         "data_description": {
           "presets": "Entité de sélection utilisée pour contrôler les modes.",
           "temperature": "Capteur de température reflétant la température actuelle.",
           "humidity": "Capteur d'humidité reflétant l'humidité actuelle.",
           "power": "Capteur de puissance utilisé pour surveiller l'activité du chauffage.",
-          "additional_modes": "Active les modes supplémentaires (Confort -1 °C et Confort -2 °C).",
+          "additional_modes": "Active les modes supplémentaires (Confort −1 °C et Confort −2 °C).",
           "power_threshold": "Seuil de puissance à partir duquel le radiateur est considéré en chauffe.",
-          "default_preset": "Mode par défaut à l'allumage"
+          "default_preset": "Mode par défaut à l'allumage",
+          "comfort_temp": "Consigne indicative, sans action sur le thermostat. Sert aussi au calcul des deux modes réduits.",
+          "eco_temp": "Consigne indicative, sans action sur le thermostat.",
+          "frost_temp": "Consigne indicative, sans action sur le thermostat."
         }
       }
     }
@@ -70,6 +82,18 @@
               "comfort_1": "Confort −1 °C",
               "comfort_2": "Confort −2 °C"
             }
+          },
+          "indicative_temperature": {
+            "name": "Consigne indicative"
+          },
+          "comfort_temperature": {
+            "name": "Température Confort"
+          },
+          "eco_temperature": {
+            "name": "Température Éco"
+          },
+          "frost_temperature": {
+            "name": "Température Hors gel"
           }
         }
       }

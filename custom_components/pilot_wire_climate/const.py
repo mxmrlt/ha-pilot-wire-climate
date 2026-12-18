@@ -38,3 +38,8 @@ VALUES_MAPPING = {
     VALUE_COMFORT_2: ["comfort_-2", "ComfortMinus2"],
     VALUE_COMFORT_1: ["comfort_-1", "ComfortMinus1"],
 }
+
+CONF_COMFORT_TEMP = "comfort_temp"
+CONF_ECO_TEMP = "eco_temp"
+CONF_FROST_TEMP = "frost_temp"
+TEMPERATURE_KEYS = (CONF_COMFORT_TEMP, CONF_ECO_TEMP, CONF_FROST_TEMP)

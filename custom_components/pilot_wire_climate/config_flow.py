@@ -16,7 +16,9 @@ from homeassistant.helpers import selector
 from homeassistant.helpers.schema_config_entry_flow import (
     SchemaConfigFlowHandler, SchemaFlowFormStep,
     wrapped_entity_config_entry_title)
+from .util import finite_float
 from .const import (DOMAIN,
+                    TEMPERATURE_KEYS,
                     CONF_ADDITIONAL_MODES,
                     CONF_POWER,
                     CONF_PRESET,
@@ -31,7 +33,23 @@ from .const import (DOMAIN,
                     VALUE_ECO,
                     VALUE_FROST)
 
+
+class FiniteNumberSelector(selector.NumberSelector):
+    """Apply the same finite-number check as YAML before coercion."""
+
+    def __call__(self, data: Any) -> float:
+        return super().__call__(finite_float(data))
+
+
 OPTIONS_SCHEMA = {
+    **{
+        vol.Optional(key): FiniteNumberSelector(
+            selector.NumberSelectorConfig(
+                step="any", unit_of_measurement="°C", mode=selector.NumberSelectorMode.BOX
+            )
+        )
+        for key in TEMPERATURE_KEYS
+    },
     vol.Optional(CONF_TEMP): selector.EntitySelector(
         selector.EntitySelectorConfig(
             domain=SENSOR_DOMAIN,
@@ -51,7 +69,7 @@ OPTIONS_SCHEMA = {
         )
     ),
     vol.Optional(CONF_ADDITIONAL_MODES, default=True): selector.BooleanSelector(),
-    vol.Optional(CONF_POWER_THRESHOLD, default=0): selector.NumberSelector(
+    vol.Optional(CONF_POWER_THRESHOLD, default=0): FiniteNumberSelector(
         selector.NumberSelectorConfig(
             min=0,
             step=1,

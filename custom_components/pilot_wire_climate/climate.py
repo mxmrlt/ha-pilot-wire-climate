@@ -32,8 +32,12 @@ from homeassistant.helpers.typing import ConfigType, DiscoveryInfoType
 from homeassistant.util.unit_conversion import TemperatureConverter
 
 from . import DOMAIN, PLATFORMS
-from .util import get_value_key
+from .util import finite_float, get_value_key
 from .const import (CONF_ADDITIONAL_MODES,
+                    CONF_COMFORT_TEMP,
+                    CONF_ECO_TEMP,
+                    CONF_FROST_TEMP,
+                    TEMPERATURE_KEYS,
                     CONF_POWER,
                     CONF_POWER_THRESHOLD,
                     CONF_PRESET,
@@ -72,7 +76,8 @@ PLATFORM_SCHEMA_COMMON = vol.Schema(
         vol.Optional(CONF_ADDITIONAL_MODES, default=True): cv.boolean,
         vol.Optional(CONF_NAME): cv.string,
         vol.Optional(CONF_UNIQUE_ID): cv.string,
-        vol.Optional(CONF_POWER_THRESHOLD): cv.positive_float,
+        vol.Optional(CONF_POWER_THRESHOLD): vol.All(finite_float, vol.Range(min=0)),
+        **{vol.Optional(key): finite_float for key in TEMPERATURE_KEYS},
         vol.Optional(CONF_DEFAULT_PRESET, default=DEFAULT_DEFAULT_PRESET): vol.In([VALUE_COMFORT, VALUE_COMFORT_1, VALUE_COMFORT_2, VALUE_ECO, VALUE_FROST]),
     }
 )
@@ -141,6 +146,9 @@ async def _async_setup_config(
                 default_preset,
                 unique_id,
                 device,
+                comfort_temp=config.get(CONF_COMFORT_TEMP),
+                eco_temp=config.get(CONF_ECO_TEMP),
+                frost_temp=config.get(CONF_FROST_TEMP),
             )
         ]
     )
@@ -166,6 +174,10 @@ class PilotWireClimate(ClimateEntity):
         default_preset: str,
         unique_id: str | None,
         device: AnyDeviceEntry | None = None,
+        *,
+        comfort_temp: float | None = None,
+        eco_temp: float | None = None,
+        frost_temp: float | None = None,
     ) -> None:
         """Initialize the climate device."""
 
@@ -192,6 +204,15 @@ class PilotWireClimate(ClimateEntity):
         self._cur_power = None
         self._cur_mode = None
         self._default_preset = default_preset
+        self._temperatures: dict[str, float] = {}
+        if comfort_temp is not None:
+            self._temperatures[PRESET_COMFORT] = comfort_temp
+            self._temperatures[PRESET_COMFORT_1] = comfort_temp - 1
+            self._temperatures[PRESET_COMFORT_2] = comfort_temp - 2
+        if eco_temp is not None:
+            self._temperatures[PRESET_ECO] = eco_temp
+        if frost_temp is not None:
+            self._temperatures[PRESET_AWAY] = frost_temp
 
         self._attr_has_entity_name = has_entity_name
         self._attr_unique_id = (
@@ -289,11 +310,40 @@ class PilotWireClimate(ClimateEntity):
     @property
     def supported_features(self) -> ClimateEntityFeature:
         """Return the list of supported features."""
-        return (
+        features = (
             ClimateEntityFeature.PRESET_MODE
             | ClimateEntityFeature.TURN_OFF
             | ClimateEntityFeature.TURN_ON
         )
+
+        if self._temperatures:
+            features |= ClimateEntityFeature.TARGET_TEMPERATURE
+        return features
+
+    @property
+    def indicative_temperature(self) -> float | None:
+        """Return the indicative temperature for the published preset in °C."""
+        preset = self.preset_mode
+        return self._temperatures.get(preset) if preset is not None else None
+
+    if hasattr(ClimateEntity, "native_target_temperature"):
+        native_target_temperature = indicative_temperature
+    else:
+        target_temperature = indicative_temperature
+
+    @property
+    def extra_state_attributes(self) -> dict[str, float | None]:
+        """Expose the current and configured temperatures in °C."""
+        return {
+            "indicative_temperature": self.indicative_temperature,
+            "comfort_temperature": self._temperatures.get(PRESET_COMFORT),
+            "eco_temperature": self._temperatures.get(PRESET_ECO),
+            "frost_temperature": self._temperatures.get(PRESET_AWAY),
+        }
+
+    async def async_set_temperature(self, **kwargs) -> None:
+        """Restore the published preset's target after a gauge interaction."""
+        self.async_write_ha_state()
 
     @property
     def hvac_action(self) -> HVACAction | None:

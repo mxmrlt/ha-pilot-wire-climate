@@ -12,16 +12,22 @@
           "power": "Power Sensor",
           "additional_modes": "Additional Modes",
           "power_threshold": "Power Threshold",
-          "default_preset": "Default preset"
+          "default_preset": "Default preset",
+          "comfort_temp": "Comfort temperature",
+          "eco_temp": "Eco temperature",
+          "frost_temp": "Frost protection temperature"
         },
         "data_description": {
           "presets": "Select entity used to control the presets.",
           "temperature": "Temperature sensor that reflects the current temperature.",
           "humidity": "Humidity sensor that reflects the current humidity.",
           "power": "Power sensor used to monitor heater activity.",
-          "additional_modes": "Enable additional modes (Comfort -1 °C and Comfort -2 °C).",
+          "additional_modes": "Enable additional modes (Comfort −1 °C and Comfort −2 °C).",
           "power_threshold": "Power threshold above which the heater is considered to be heating.",
-          "default_preset": "Default power-on preset"
+          "default_preset": "Default power-on preset",
+          "comfort_temp": "Display only. Does not adjust the thermostat. Also used to calculate both reduced Comfort targets.",
+          "eco_temp": "Display only. Does not adjust the thermostat.",
+          "frost_temp": "Display only. Does not adjust the thermostat."
         }
       }
     }
@@ -36,16 +42,22 @@
           "power": "Power Sensor",
           "additional_modes": "Additional Modes",
           "power_threshold": "Power Threshold",
-          "default_preset": "Default preset"
+          "default_preset": "Default preset",
+          "comfort_temp": "Comfort temperature",
+          "eco_temp": "Eco temperature",
+          "frost_temp": "Frost protection temperature"
         },
         "data_description": {
           "presets": "Select entity used to control the presets.",
           "temperature": "Temperature sensor that reflects the current temperature.",
           "humidity": "Humidity sensor that reflects the current humidity.",
           "power": "Power sensor used to monitor heater activity.",
-          "additional_modes": "Enable additional modes (Comfort -1 °C and Comfort -2 °C).",
+          "additional_modes": "Enable additional modes (Comfort −1 °C and Comfort −2 °C).",
           "power_threshold": "Power threshold above which the heater is considered to be heating.",
-          "default_preset": "Default power-on preset"
+          "default_preset": "Default power-on preset",
+          "comfort_temp": "Display only. Does not adjust the thermostat. Also used to calculate both reduced Comfort targets.",
+          "eco_temp": "Display only. Does not adjust the thermostat.",
+          "frost_temp": "Display only. Does not adjust the thermostat."
         }
       }
     }
@@ -70,6 +82,18 @@
               "comfort_1": "Comfort −1 °C",
               "comfort_2": "Comfort −2 °C"
             }
+          },
+          "indicative_temperature": {
+            "name": "Indicative target"
+          },
+          "comfort_temperature": {
+            "name": "Comfort temperature"
+          },
+          "eco_temperature": {
+            "name": "Eco temperature"
+          },
+          "frost_temperature": {
+            "name": "Frost protection temperature"
           }
         }
       }
