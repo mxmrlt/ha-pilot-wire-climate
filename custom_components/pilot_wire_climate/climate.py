@@ -1,5 +1,6 @@
 """Platform for Pilot Wire."""
 
+from collections.abc import Callable
 import logging
 import math
 
@@ -26,7 +27,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.device import async_entity_id_to_device
 from homeassistant.helpers.device_registry import AnyDeviceEntry
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
-from homeassistant.helpers.event import async_track_state_change_event
+from homeassistant.helpers.event import async_call_later, async_track_state_change_event
 from homeassistant.helpers.reload import async_setup_reload_service
 from homeassistant.helpers.typing import ConfigType, DiscoveryInfoType
 from homeassistant.util.unit_conversion import TemperatureConverter
@@ -37,6 +38,7 @@ from .const import (CONF_ADDITIONAL_MODES,
                     CONF_COMFORT_TEMP,
                     CONF_ECO_TEMP,
                     CONF_FROST_TEMP,
+                    CONF_STATE_DEBOUNCE,
                     TEMPERATURE_KEYS,
                     CONF_POWER,
                     CONF_POWER_THRESHOLD,
@@ -77,6 +79,7 @@ PLATFORM_SCHEMA_COMMON = vol.Schema(
         vol.Optional(CONF_NAME): cv.string,
         vol.Optional(CONF_UNIQUE_ID): cv.string,
         vol.Optional(CONF_POWER_THRESHOLD): vol.All(finite_float, vol.Range(min=0)),
+        vol.Optional(CONF_STATE_DEBOUNCE, default=0): vol.All(finite_float, vol.Range(min=0)),
         **{vol.Optional(key): finite_float for key in TEMPERATURE_KEYS},
         vol.Optional(CONF_DEFAULT_PRESET, default=DEFAULT_DEFAULT_PRESET): vol.In([VALUE_COMFORT, VALUE_COMFORT_1, VALUE_COMFORT_2, VALUE_ECO, VALUE_FROST]),
     }
@@ -149,6 +152,7 @@ async def _async_setup_config(
                 comfort_temp=config.get(CONF_COMFORT_TEMP),
                 eco_temp=config.get(CONF_ECO_TEMP),
                 frost_temp=config.get(CONF_FROST_TEMP),
+                state_debounce=config.get(CONF_STATE_DEBOUNCE, 0),
             )
         ]
     )
@@ -178,6 +182,7 @@ class PilotWireClimate(ClimateEntity):
         comfort_temp: float | None = None,
         eco_temp: float | None = None,
         frost_temp: float | None = None,
+        state_debounce: float = 0,
     ) -> None:
         """Initialize the climate device."""
 
@@ -204,6 +209,8 @@ class PilotWireClimate(ClimateEntity):
         self._cur_power = None
         self._cur_mode = None
         self._default_preset = default_preset
+        self._state_debounce = state_debounce
+        self._cancel_timer: Callable[[], None] | None = None
         self._temperatures: dict[str, float] = {}
         if comfort_temp is not None:
             self._temperatures[PRESET_COMFORT] = comfort_temp
@@ -222,6 +229,8 @@ class PilotWireClimate(ClimateEntity):
     async def async_added_to_hass(self) -> None:
         """Run when entity about to be added."""
         await super().async_added_to_hass()
+
+        self.async_on_remove(self._cancel_mode_update)
 
         # Add listener
         if self.temp_entity_id is not None:
@@ -295,8 +304,8 @@ class PilotWireClimate(ClimateEntity):
         if self.hass.state is CoreState.running:
             _async_startup()
         else:
-            self.hass.bus.async_listen_once(
-                EVENT_HOMEASSISTANT_START, _async_startup)
+            self.async_on_remove(self.hass.bus.async_listen_once(
+                EVENT_HOMEASSISTANT_START, _async_startup))
 
     @property
     def available(self) -> bool:
@@ -486,9 +495,33 @@ class PilotWireClimate(ClimateEntity):
         """Handle preset switch state changes."""
 
         new_state = event.data["new_state"]
-        # Also write the state when the select goes away, to report unavailable
-        if new_state is not None and new_state.state not in (STATE_UNAVAILABLE, STATE_UNKNOWN):
+        self._cancel_mode_update()
+        if new_state is None or new_state.state in (STATE_UNAVAILABLE, STATE_UNKNOWN):
+            self._cur_mode = None
+            self.async_write_ha_state()
+        elif self._state_debounce:
+            self._cancel_timer = async_call_later(
+                self.hass, self._state_debounce, self._async_refresh_mode
+            )
+        else:
             self._async_update_mode(new_state)
+            self.async_write_ha_state()
+
+    @callback
+    def _cancel_mode_update(self) -> None:
+        if self._cancel_timer is not None:
+            self._cancel_timer()
+            self._cancel_timer = None
+
+    @callback
+    def _async_refresh_mode(self, _now) -> None:
+        """Read the actual selector after the relays have settled."""
+        self._cancel_timer = None
+        state = self.hass.states.get(self.preset_entity_id)
+        if state is not None and state.state not in (STATE_UNAVAILABLE, STATE_UNKNOWN):
+            self._async_update_mode(state)
+        else:
+            self._cur_mode = None
         self.async_write_ha_state()
 
     @callback

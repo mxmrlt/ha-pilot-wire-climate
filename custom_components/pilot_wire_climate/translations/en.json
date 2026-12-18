@@ -15,7 +15,8 @@
           "default_preset": "Default preset",
           "comfort_temp": "Comfort temperature",
           "eco_temp": "Eco temperature",
-          "frost_temp": "Frost protection temperature"
+          "frost_temp": "Frost protection temperature",
+          "state_debounce": "State debounce"
         },
         "data_description": {
           "presets": "Select entity used to control the presets.",
@@ -27,7 +28,8 @@
           "default_preset": "Default power-on preset",
           "comfort_temp": "Display only. Does not adjust the thermostat. Also used to calculate both reduced Comfort targets.",
           "eco_temp": "Display only. Does not adjust the thermostat.",
-          "frost_temp": "Display only. Does not adjust the thermostat."
+          "frost_temp": "Display only. Does not adjust the thermostat.",
+          "state_debounce": "Wait before displaying a new selector state. Set to 0 to disable filtering."
         }
       }
     }
@@ -45,7 +47,8 @@
           "default_preset": "Default preset",
           "comfort_temp": "Comfort temperature",
           "eco_temp": "Eco temperature",
-          "frost_temp": "Frost protection temperature"
+          "frost_temp": "Frost protection temperature",
+          "state_debounce": "State debounce"
         },
         "data_description": {
           "presets": "Select entity used to control the presets.",
@@ -57,7 +60,8 @@
           "default_preset": "Default power-on preset",
           "comfort_temp": "Display only. Does not adjust the thermostat. Also used to calculate both reduced Comfort targets.",
           "eco_temp": "Display only. Does not adjust the thermostat.",
-          "frost_temp": "Display only. Does not adjust the thermostat."
+          "frost_temp": "Display only. Does not adjust the thermostat.",
+          "state_debounce": "Wait before displaying a new selector state. Set to 0 to disable filtering."
         }
       }
     }

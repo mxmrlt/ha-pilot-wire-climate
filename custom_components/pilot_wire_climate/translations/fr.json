@@ -15,7 +15,8 @@
           "default_preset": "Mode par défaut",
           "comfort_temp": "Température Confort",
           "eco_temp": "Température Éco",
-          "frost_temp": "Température Hors gel"
+          "frost_temp": "Température Hors gel",
+          "state_debounce": "Délai de stabilisation"
         },
         "data_description": {
           "presets": "Entité de sélection utilisée pour contrôler les modes.",
@@ -27,7 +28,8 @@
           "default_preset": "Mode par défaut à l'allumage",
           "comfort_temp": "Consigne indicative, sans action sur le thermostat. Sert aussi au calcul des deux modes réduits.",
           "eco_temp": "Consigne indicative, sans action sur le thermostat.",
-          "frost_temp": "Consigne indicative, sans action sur le thermostat."
+          "frost_temp": "Consigne indicative, sans action sur le thermostat.",
+          "state_debounce": "Délai avant d’afficher un nouvel état du sélecteur. 0 désactive le filtrage."
         }
       }
     }
@@ -45,7 +47,8 @@
           "default_preset": "Mode par défaut",
           "comfort_temp": "Température Confort",
           "eco_temp": "Température Éco",
-          "frost_temp": "Température Hors gel"
+          "frost_temp": "Température Hors gel",
+          "state_debounce": "Délai de stabilisation"
         },
         "data_description": {
           "presets": "Entité de sélection utilisée pour contrôler les modes.",
@@ -57,7 +60,8 @@
           "default_preset": "Mode par défaut à l'allumage",
           "comfort_temp": "Consigne indicative, sans action sur le thermostat. Sert aussi au calcul des deux modes réduits.",
           "eco_temp": "Consigne indicative, sans action sur le thermostat.",
-          "frost_temp": "Consigne indicative, sans action sur le thermostat."
+          "frost_temp": "Consigne indicative, sans action sur le thermostat.",
+          "state_debounce": "Délai avant d’afficher un nouvel état du sélecteur. 0 désactive le filtrage."
         }
       }
     }

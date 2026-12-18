@@ -18,6 +18,7 @@ from homeassistant.helpers.schema_config_entry_flow import (
     wrapped_entity_config_entry_title)
 from .util import finite_float
 from .const import (DOMAIN,
+                    CONF_STATE_DEBOUNCE,
                     TEMPERATURE_KEYS,
                     CONF_ADDITIONAL_MODES,
                     CONF_POWER,
@@ -50,6 +51,11 @@ OPTIONS_SCHEMA = {
         )
         for key in TEMPERATURE_KEYS
     },
+    vol.Optional(CONF_STATE_DEBOUNCE, default=0): FiniteNumberSelector(
+        selector.NumberSelectorConfig(
+            min=0, step="any", unit_of_measurement="s", mode=selector.NumberSelectorMode.BOX
+        )
+    ),
     vol.Optional(CONF_TEMP): selector.EntitySelector(
         selector.EntitySelectorConfig(
             domain=SENSOR_DOMAIN,
