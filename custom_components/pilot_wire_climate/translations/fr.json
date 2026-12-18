@@ -19,7 +19,7 @@
           "temperature": "Capteur de température reflétant la température actuelle.",
           "humidity": "Capteur d'humidité reflétant l'humidité actuelle.",
           "power": "Capteur de puissance utilisé pour surveiller l'activité du chauffage.",
-          "additional_modes": "Active les modes supplémentaires (Confort -1 \u00b0C et Confort -2 \u00b0C).",
+          "additional_modes": "Active les modes supplémentaires (Confort -1 °C et Confort -2 °C).",
           "power_threshold": "Seuil de puissance à partir duquel le radiateur est considéré en chauffe.",
           "default_preset": "Mode par défaut à l'allumage"
         }
@@ -43,7 +43,7 @@
           "temperature": "Capteur de température reflétant la température actuelle.",
           "humidity": "Capteur d'humidité reflétant l'humidité actuelle.",
           "power": "Capteur de puissance utilisé pour surveiller l'activité du chauffage.",
-          "additional_modes": "Active les modes supplémentaires (Confort -1 \u00b0C et Confort -2 \u00b0C).",
+          "additional_modes": "Active les modes supplémentaires (Confort -1 °C et Confort -2 °C).",
           "power_threshold": "Seuil de puissance à partir duquel le radiateur est considéré en chauffe.",
           "default_preset": "Mode par défaut à l'allumage"
         }
@@ -63,11 +63,26 @@
         "state_attributes": {
           "preset_mode": {
             "state": {
-              "comfort_1": "Confort -1 \u00b0C",
-              "comfort_2": "Confort -2 \u00b0C"
+              "comfort": "Confort",
+              "eco": "Éco",
+              "away": "Hors gel",
+              "none": "Arrêt",
+              "comfort_1": "Confort −1 °C",
+              "comfort_2": "Confort −2 °C"
             }
           }
         }
+      }
+    }
+  },
+  "selector": {
+    "default_preset": {
+      "options": {
+        "comfort": "Confort",
+        "comfort-1": "Confort −1 °C",
+        "comfort-2": "Confort −2 °C",
+        "eco": "Éco",
+        "frost_protection": "Hors gel"
       }
     }
   }

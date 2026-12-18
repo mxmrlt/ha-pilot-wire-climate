@@ -61,7 +61,8 @@ OPTIONS_SCHEMA = {
     ),
     vol.Optional(CONF_DEFAULT_PRESET, default=DEFAULT_DEFAULT_PRESET): selector.SelectSelector(
         selector.SelectSelectorConfig(
-            options=[VALUE_COMFORT,  VALUE_COMFORT_1,
+            translation_key="default_preset",
+            options=[VALUE_COMFORT, VALUE_COMFORT_1,
                      VALUE_COMFORT_2, VALUE_ECO, VALUE_FROST],
             mode=selector.SelectSelectorMode.DROPDOWN,
         )
